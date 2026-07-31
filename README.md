@@ -6,6 +6,15 @@ la cuenta tenga ETH** — el usuario solo firma y un **Paymaster** paga el gas.
 
 > Portfolio de [@guillemustafa-ux](https://github.com/guillemustafa-ux). Stack: Solidity + Foundry + OpenZeppelin · viem + permissionless.js · Pimlico (bundler + paymaster) · React/Vite/TS/Tailwind.
 
+[![CI](https://github.com/guillemustafa-ux/aa-smart-wallet/actions/workflows/test.yml/badge.svg)](https://github.com/guillemustafa-ux/aa-smart-wallet/actions/workflows/test.yml)
+![Tests](https://img.shields.io/badge/tests-16%20passing-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)
+![Solidity](https://img.shields.io/badge/Solidity-%5E0.8.24-363636?logo=solidity)
+![Foundry](https://img.shields.io/badge/built%20with-Foundry-black)
+![ERC-4337](https://img.shields.io/badge/ERC--4337-account%20abstraction-6f42c1)
+
+![16/16 tests verdes — MinimalAccount + AccountFactory, UserOp end-to-end, invariant](docs/img/forge-test.png)
+
 ## 🔗 En vivo
 
 - **dApp:** [aa-smart-wallet.vercel.app](https://aa-smart-wallet.vercel.app)
@@ -68,6 +77,12 @@ con idempotencia), `validateUserOp` (firma válida → `0`, inválida → `1`, f
 control de acceso de `execute`/`executeBatch` (incluida la falla de una llamada del lote),
 deposit/withdraw del prefund en el EntryPoint, y el ciclo completo UserOp → handleOps → cambio
 de estado del target.
+
+**CREATE2 en acción** — [`testFuzz_Factory_PredictedAddressMatchesDeployed`](test/MinimalAccount.t.sol#L226):
+para cualquier `(owner, salt)`, `factory.getAddress(...)` predice la dirección de la smart
+account **antes de que exista** (así es como el EntryPoint la despliega recién en la 1ra
+UserOp vía `initCode`), y el fuzz verifica que la dirección desplegada coincide exacto con la
+predicha — misma dirección en cualquier chain donde se despliegue el factory.
 
 **Invariant test** — [`test/DemoCounterInvariant.t.sol`](test/DemoCounterInvariant.t.sol):
 tras cientos de secuencias aleatorias de `increment()` desde distintas cuentas, `total`
