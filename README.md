@@ -73,7 +73,7 @@ forge snapshot --no-match-contract Invariant   # regenerar .gas-snapshot tras un
 ```
 
 Cubren: dirección determinística del factory (unit + **fuzz** sobre `(owner, salt)` arbitrarios,
-con idempotencia), `validateUserOp` (firma válida → `0`, inválida → `1`, fuzz de firmantes),
+con idempotencia), `validateUserOp` (firma válida → `0`, firma de otro firmante → `1`, fuzz de firmantes),
 control de acceso de `execute`/`executeBatch` (incluida la falla de una llamada del lote),
 deposit/withdraw del prefund en el EntryPoint, y el ciclo completo UserOp → handleOps → cambio
 de estado del target.

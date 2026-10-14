@@ -30,9 +30,14 @@ properties that matter here are: (1) **only** the owner can authorize actions, a
 
 - **Signature validation.** `_validateSignature` reconstructs the EIP-191
   (`personal_sign`) hash of the `userOpHash` and returns `SIG_VALIDATION_SUCCESS` **only**
-  if `ECDSA.recover` matches `owner`, else `SIG_VALIDATION_FAILED` (never reverts — the
-  EntryPoint expects the sentinel). The nonce/replay and prefund handling come from the
-  audited `BaseAccount` wrapper.
+  if `ECDSA.recover` matches `owner`. A signature that `ECDSA.recover` accepts but that
+  recovers to a different address returns `SIG_VALIDATION_FAILED` without reverting (the
+  EntryPoint expects the sentinel). A signature that `ECDSA.recover` rejects is not caught:
+  a length other than 65 bytes, a high `s` value, or one from which `ecrecover` recovers no
+  address (e.g. `v` not 27/28) makes OpenZeppelin's `ECDSA.recover` revert, and
+  `_validateSignature` propagates that revert; no test covers those cases. Nonce
+  uniqueness (replay protection) is enforced by the EntryPoint; the prefund payment comes
+  from the `BaseAccount` wrapper.
 - **Execution gate.** `execute`/`executeBatch` are guarded by
   `requireFromEntryPointOrOwner` — reachable only via a validated UserOp (EntryPoint) or
   the owner directly. `owner` is `immutable`.
